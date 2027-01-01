@@ -846,6 +846,30 @@ endif
 endef
 TARGET_DEVICES += tplink_archer-ax58-v2
 
+define Device/tplink_deco-x50-v1-2
+	$(call Device/FitImageLzma)
+	$(call Device/UbiFit)
+	DEVICE_VENDOR := TP-Link
+	DEVICE_MODEL := Deco X50
+	DEVICE_VARIANT := v1.2
+	DEVICE_DTS_CONFIG := config@mp03.3
+	SOC := ipq5018
+	BLOCKSIZE := 128k
+	PAGESIZE := 2048
+	IMAGE_SIZE := 43008k
+	NAND_SIZE := 128m
+	DEVICE_PACKAGES := ath11k-firmware-ipq5018-qcn6122 \
+		ipq-wifi-tplink_deco-x50-v1-2 \
+		kmod-dsa-rtl8365mb
+ifneq ($(CONFIG_TARGET_ROOTFS_INITRAMFS),)
+ifeq ($(IB),)
+	ARTIFACTS := initramfs-factory.ubi
+	ARTIFACT/initramfs-factory.ubi := append-image-stage initramfs-uImage.itb | ubinize-kernel
+endif
+endif
+endef
+TARGET_DEVICES += tplink_deco-x50-v1-2
+
 define Device/tplink_eap650-outdoor-v1
 	$(call Device/FitImage)
 	$(call Device/UbiFit)

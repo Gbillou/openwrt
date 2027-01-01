@@ -22,7 +22,8 @@ ipq50xx_setup_interfaces()
 	tplink,mx515v-v1)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" "wan"
 		;;
-	glinet,gl-b3000)
+	glinet,gl-b3000|\
+	tplink,deco-x50-v1-2)
 		ucidef_set_interfaces_lan_wan "lan1 lan2" "wan"
 		;;
 	ruijie,rg-ma3063)
@@ -150,6 +151,15 @@ ipq50xx_setup_macs()
 		ucidef_set_label_macaddr "$label_mac"
 		# gmac0 has no nvmem MAC source, so stmmac would randomise the
 		# DSA conduit's address on every boot - pin it to the label MAC
+		ucidef_set_network_device_mac "eth0" "$label_mac"
+		;;
+	tplink,deco-x50-v1-2)
+		label_mac=$(get_mac_binary /tmp/factory_data/default-mac 0)
+		[ -n "$label_mac" ] || return
+		ucidef_set_interface_macaddr "lan" "$label_mac"
+		ucidef_set_interface_macaddr "wan" "$(macaddr_add "$label_mac" 1)"
+		ucidef_set_label_macaddr "$label_mac"
+		# gmac1 has no nvmem MAC source, see the AX55 above
 		ucidef_set_network_device_mac "eth0" "$label_mac"
 		;;
 	tplink,eap650-outdoor-v1|\

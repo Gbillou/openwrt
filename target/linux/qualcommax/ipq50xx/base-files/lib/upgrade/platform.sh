@@ -588,6 +588,19 @@ platform_do_upgrade() {
 		remove_oem_ubi_volume tp_data
 		nand_do_upgrade "$1"
 		;;
+	tplink,deco-x50-v1-2)
+		# OpenWrt only ever lives in slot 1 (rootfs_1). Slot 0 keeps the
+		# stock firmware: U-Boot falls back to it when slot 1 does not
+		# load, so a failed upgrade cannot strand the unit.
+		CI_UBIPART="rootfs_1"
+		fw_setenv tp_boot_idx 1 || {
+			echo "failed to set tp_boot_idx"
+			return 1
+		}
+		remove_oem_ubi_volume ubi_rootfs
+		remove_oem_ubi_volume trial_log
+		nand_do_upgrade "$1"
+		;;
 	ubnt,unifi-6-pro)
 		# OpenWrt boots from slot 1, slot 0 (0:HLOS) keeps the
 		# signed stock image
