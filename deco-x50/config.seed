@@ -1,0 +1,21 @@
+CONFIG_TARGET_qualcommax=y
+CONFIG_TARGET_qualcommax_ipq50xx=y
+CONFIG_TARGET_qualcommax_ipq50xx_DEVICE_tplink_deco-x50-v1-2=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
+# full wpad: the mesh variant lacks part of 802.11k/v, which roaming needs
+CONFIG_PACKAGE_wpad-mbedtls=y
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_ubi-utils=y
+CONFIG_PACKAGE_ip-bridge=y
+# nothing in this image is written in Rust; the toolchain costs a long build
+CONFIG_DEVEL=y
+CONFIG_RUST_TOOLCHAINOPTS=y
+CONFIG_RUST_TOOLCHAIN_NONE=y
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_usteer=y
+CONFIG_PACKAGE_luci-app-usteer=y
+CONFIG_PACKAGE_kmod-batman-adv=m
+CONFIG_PACKAGE_batctl-default=m
