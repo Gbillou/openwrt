@@ -1,0 +1,23 @@
+#!/bin/sh /etc/rc.common
+# Installed system only (slot 1). U-Boot is told to try slot 1 ONCE, and forgets it before
+# booting. This re-arms that for the next boot, but only after this boot proved healthy: so a
+# boot that hangs, crashes or loses its ports is followed by the stock firmware in slot 0.
+# Stay on stock on purpose: "touch /etc/boot-guard.off", then reboot.
+START=99
+boot() {
+	grep -q ' / overlay ' /proc/mounts || return 0
+	grep -q 'ubi.mtd=rootfs_1' /proc/cmdline || return 0
+	( sleep 90; arm ) >/tmp/boot-guard.log 2>&1 &
+}
+healthy() {
+	local p
+	for p in lan1 lan2 wan; do [ -d "/sys/class/net/$p" ] || { echo "no port $p"; return 1; }; done
+	[ "$(ls /sys/class/ieee80211 | wc -l)" -ge 2 ] || { echo "radio missing"; return 1; }
+	ip -4 addr show br-lan | grep -q inet || { echo "br-lan has no address"; return 1; }
+}
+arm() {
+	[ -e /etc/boot-guard.off ] && { echo off; return; }
+	healthy || return
+	[ "$(fw_printenv -n tp_boot_idx 2>/dev/null)" = 1 ] && { echo "already armed"; return; }
+	printf '%s\n' 'tp_boot_idx 1' 'bootcmd setenv bootcmd; setenv tp_boot_idx; saveenv; bootipq' | fw_setenv -s - && echo armed
+}

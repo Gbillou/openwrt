@@ -1,0 +1,17 @@
+# LAN on its own subnet: the default 192.168.1.1 is the house router's address.
+# All three jacks in LAN, so any port reaches the unit, whatever cable is where.
+uci -q batch <<'U'
+set network.lan.ipaddr='192.168.77.1/24'
+delete network.lan.netmask
+delete network.wan
+delete network.wan6
+U
+for d in 0 1 2 3 4; do
+	[ "$(uci -q get network.@device[$d].name)" = br-lan ] && {
+		uci -q delete network.@device[$d].ports
+		for p in lan1 lan2 wan; do uci add_list network.@device[$d].ports=$p; done
+	}
+done
+uci commit network
+uci set system.@system[0].hostname='deco-spare'; uci commit system
+exit 0

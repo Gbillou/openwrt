@@ -1,0 +1,24 @@
+#!/bin/sh /etc/rc.common
+# Trial image only (runs from RAM). Saves a report into slot 1 at 100 s, so a unit
+# with no working port still tells us why, and reboots after 10 minutes unless
+# /tmp/keep exists. U-Boot was told to boot this image once: a reboot is stock again.
+START=99
+boot() {
+	[ "$(awk '$2=="/"{print $3}' /proc/mounts | tail -1)" = squashfs ] && return
+	grep -q ' / overlay ' /proc/mounts && return
+	( sleep 40
+	  # the offload service loads the radios late: wait for both, 100 s at most
+	  for i in $(seq 1 30); do [ "$(ls /sys/class/ieee80211 2>/dev/null | wc -l)" -ge 2 ] && break; sleep 2; done
+	  trial-wifi; sleep 60; save_report; sleep 500; [ -e /tmp/keep ] || { save_report; sync; reboot -f; } ) >/tmp/trial-guard.log 2>&1 &
+}
+save_report() {
+	local n
+	trial-report > /tmp/trial-report.txt 2>&1
+	n=$(cat /sys/class/ubi/ubi0/mtd_num) || return
+	# only ever slot 1
+	[ "$(cat /sys/class/mtd/mtd$n/name)" = rootfs_1 ] || return
+	[ -n "$(ubinfo -d 0 -N trial_log 2>/dev/null)" ] || ubimkvol /dev/ubi0 -N trial_log -s 1MiB
+	local v=$(ubinfo -d 0 -N trial_log | sed -n 's/^Volume ID: *\([0-9]*\).*/\1/p')
+	gzip -c /tmp/trial-report.txt > /tmp/trial-report.gz
+	ubiupdatevol /dev/ubi0_$v /tmp/trial-report.gz
+}

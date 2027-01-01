@@ -1,0 +1,3 @@
+# rated clock: the tree allows 1296 MHz, above what the chip is sold for
+uci -q set pbuf.opt.scaling_max_freq=1008000 && uci commit pbuf
+exit 0

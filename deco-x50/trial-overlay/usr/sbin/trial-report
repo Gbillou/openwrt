@@ -1,0 +1,11 @@
+#!/bin/sh
+# everything needed to judge the port, in one text
+echo "== $(date) up $(cut -d. -f1 /proc/uptime)s"; cat /proc/cmdline /tmp/sysinfo/* /proc/mtd
+echo "== links"; ip -br link; ip -br addr; for p in wan lan1 lan2; do echo "$p $(cat /sys/class/net/$p/carrier 2>&1) $(cat /sys/class/net/$p/speed 2>&1)"; done
+echo "== wifi"; iw dev; iw phy | grep -E 'Wiphy|MHz \[' | head -60
+echo "== offload"; for f in qca-dwmac-nss/status qca-dwmac-nss/fw_mask qca-dsa-nss/status; do echo "-- $f"; cat /sys/kernel/debug/$f; done
+nss-status 2>&1; cat /sys/class/net/eth0/dsa/tagging; ethtool -a eth0 2>&1; lsmod | grep -E "nss|ath11k|ecm|rtl83"
+echo "cpu $(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) max $(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq)"; cat /sys/class/thermal/thermal_zone*/temp; free; cat /proc/interrupts
+echo "== mounts"; mount; ls -la /tmp/factory_data
+echo "== dmesg"; dmesg
+echo "== logread"; logread

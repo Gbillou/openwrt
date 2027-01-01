@@ -1,0 +1,15 @@
+#!/bin/sh
+# one test AP per radio; run once both radios are known to be up
+[ -s /etc/config/wireless ] || wifi config
+for r in $(uci show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-device/\1/p"); do
+	band=$(uci -q get wireless.$r.band)
+	uci set wireless.$r.disabled=0; uci set wireless.$r.country=FR
+	[ "$band" = 5g ] && uci set wireless.$r.channel=36 || uci set wireless.$r.channel=1
+	uci -q delete wireless.trial_$r
+	uci set wireless.trial_$r=wifi-iface; uci set wireless.trial_$r.device=$r
+	uci set wireless.trial_$r.mode=ap; uci set wireless.trial_$r.network=lan
+	uci set wireless.trial_$r.ssid=deco-trial-$band
+	uci set wireless.trial_$r.encryption=psk2; uci set wireless.trial_$r.key=CHANGE-ME
+	uci -q set wireless.default_$r.disabled=1
+done
+uci commit wireless; wifi up
